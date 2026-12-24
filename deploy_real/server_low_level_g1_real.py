@@ -181,17 +181,21 @@ class RealTimePolicyController(object):
             while True:
                 t_start = time.time()
 
+                # Use one remote reading for the motion signals and the local exit decision.
+                keys = self.env.read_controller_input().keys
+                # Select is the stop: act on its bit, whatever else is held down
+                select_pressed = bool(keys & self.env.controller_mapping["select"])
+
                 # Send remote control signals to Redis for motion server
                 if self.redis_client:
                     # Send B button status (for motion start)
-                    b_pressed = self.env.read_controller_input().keys == self.env.controller_mapping["B"]
+                    b_pressed = keys == self.env.controller_mapping["B"]
                     self.redis_client.set("motion_start_signal", "1" if b_pressed else "0")
                     
                     # Send Select button status (for motion exit)
-                    select_pressed = self.env.read_controller_input().keys == self.env.controller_mapping["select"]
                     self.redis_client.set("motion_exit_signal", "1" if select_pressed else "0")
                     
-                if self.env.read_controller_input().keys == self.env.controller_mapping["select"]:
+                if select_pressed:
                     print("Select pressed, exiting main loop.")
                     break
                 

@@ -654,8 +654,7 @@ class TeleopControlCenter:
         self.sim2sim_panel.frame.grid(row=0, column=0, sticky="nsew", pady=(0, 5))
         
         self.sim2real_panel = TerminalPanel(low_frame, "Sim2Real Deploy", 
-                                           "bash sim2real.sh", self.colors,
-                                           custom_kill_cmd="pkill -f server_low_level_g1_real_future.py")
+                                           "bash sim2real.sh", self.colors)
         self.sim2real_panel.frame.grid(row=1, column=0, sticky="nsew", pady=(5, 0))
         
         # High level servers
