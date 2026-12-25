@@ -551,8 +551,11 @@ class XRobotTeleopToRobot:
     def _handle_enter_pause(self):
         """Handle entering pause state"""
         if self.state_machine.current_mimic_obs is not None:
-            self.state_machine.set_last_mimic_obs(self.state_machine.current_mimic_obs)
-            print("Entered pause mode, storing last obs")
+            # Stop asking for speed at once, then blend the whole pose to the default stand
+            still_obs = self.state_machine.current_mimic_obs.copy()
+            still_obs[[0, 1, 5]] = 0.0  # xy velocity and yaw angular velocity
+            start_interpolation(self.state_machine, still_obs, DEFAULT_MIMIC_OBS[self.robot_name])
+            print("Entered pause mode, coming to a stand")
         if self.state_machine.current_neck_data is not None:
             self.state_machine.set_last_neck_data(self.state_machine.current_neck_data)
             print("Entered pause mode, storing last neck data")
@@ -564,6 +567,10 @@ class XRobotTeleopToRobot:
         if current_state == "idle":
             obs = DEFAULT_MIMIC_OBS[self.robot_name]
         elif current_state == "pause":
+            interp_obs = get_interpolated_obs(self.state_machine)
+            if interp_obs is not None:
+                self.state_machine.set_last_mimic_obs(interp_obs)     # resume blends from here
+                self.state_machine.set_current_mimic_obs(interp_obs)  # exit blends from here
             if self.state_machine.last_mimic_obs is not None:
                 obs = self.state_machine.last_mimic_obs[:35] if len(self.state_machine.last_mimic_obs) > 35 else self.state_machine.last_mimic_obs
             else:
