@@ -413,7 +413,7 @@ def main():
                         help='Record proprioceptive data')
     parser.add_argument("--measure_fps", help="Measure FPS", default=0, type=int)
     parser.add_argument("--limit_fps", help="Limit FPS with sleep", default=1, type=int)
-    parser.add_argument("--policy_frequency", help="Policy frequency", default=100, type=int)
+    parser.add_argument("--policy_frequency", help="Policy frequency", default=50, type=int)
     args = parser.parse_args()
     
     # Verify policy file exists
